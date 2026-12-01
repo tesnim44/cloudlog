@@ -96,6 +96,10 @@ flowchart LR
     U --> A
 ```
 
+**Schéma illustré du workflow :**
+
+![Workflow de CloudLog](ReadmeImages/workflow.png)
+
 ### 3.2 Rôle de chaque service
 
 | Service | Rôle | Port interne | Exposé sur le poste (Compose) | Technologie |
@@ -173,7 +177,9 @@ cloudlog/
 │   ├── worker-deployment.yaml
 │   ├── dashboard-deployment.yaml (Deployment + Service)
 │   └── generator-job.yaml
-├── docs/images/                Captures d'écran utilisées dans ce document
+├── ReadmeImages/               Images intégrées dans ce README
+│   ├── workflow.png             Schéma visuel du workflow CloudLog
+│   └── dockerimages.png         Capture des images Docker locales
 ├── docker-compose.yml
 ├── .env                        variables lues par Compose (non destiné à être publié, voir section 12)
 ├── .dockerignore
@@ -198,6 +204,10 @@ Chaque composant applicatif possède son propre `Dockerfile`. Cette section couv
 | Dashboard (variante) | `dashbord/Dockerfile.slim` | `./dashbord` | `python:3.12-slim` | non | root | 8501 | idem |
 | Générateur | `generator/Dockerfile` | `./generator` | `python:3.12-slim` | oui | `appuser` | n/a | `python generator.py` |
 
+**Capture des images Docker construites localement :**
+
+![Images Docker de CloudLog](ReadmeImages/dockerimages.png)
+
 Le worker se construit depuis la **racine** du dépôt, car il importe `workers.worker` en tant que module du paquet `workers/`.
 
 ### 5.2 Techniques d'optimisation appliquées
@@ -217,8 +227,6 @@ Le worker se construit depuis la **racine** du dépôt, car il importe `workers.
 
 Trois versions du dashboard ont été construites pour mesurer l'effet de chaque optimisation.
 
-![Résultat de docker images pour les trois versions du dashboard](docs/images/dashboard-images-v0-v1-v2.png)
-
 | Image | Description | Taille sur disque | Taille du contenu | Gain vs v0 |
 |---|---|---:|---:|---:|
 | `cloudlog-dashboard-v0` | Version de départ, non optimisée (image de base complète) | 2,29 Go | 568 Mo | n/a |
@@ -234,7 +242,6 @@ Trois versions du dashboard ont été construites pour mesurer l'effet de chaque
 - Le multi-stage reste justifié pour la propreté (aucun résidu de build dans l'image finale) et il est appliqué de manière homogène aux quatre services, avec en plus l'exécution en **non-root** (v2).
 - « Taille sur disque » est l'espace occupé localement par l'image ; « taille du contenu » est la taille compressée des couches (ce qui est transféré vers un registre).
 
-> 📸 **Capture à insérer** : `docker images` pour les images `cloudlog-api`, `cloudlog-worker` et `cloudlog-generator` (`docs/images/docker-images-services.png`).
 
 ### 5.4 Construire et tester une image isolément
 
@@ -308,7 +315,6 @@ docker compose ps
 
 Résultat attendu : tous les services sont `Up`, et `redis`, `postgres`, `api` sont `healthy`.
 
-> 📸 **Capture à insérer** : sortie de `docker compose ps` (`docs/images/compose-ps.png`).
 
 | Adresse | Contenu |
 |---|---|
@@ -333,8 +339,6 @@ docker compose exec postgres psql -U clouduser -d cloudlog -c "SELECT COUNT(*) F
 
 `COUNT(*)` doit augmenter du nombre de logs envoyés, moins les éventuels rejets et doublons (le bilan du worker les détaille).
 
-> 📸 **Capture à insérer** : exécution du générateur, bilan du worker et `COUNT(*)` (`docs/images/compose-flux.png`).
-> 📸 **Capture à insérer** : dashboard alimenté (`docs/images/dashboard.png`).
 
 ### 6.6 Arrêt
 
@@ -958,7 +962,6 @@ Boucle principale (`workers/redis_consumer.py`) :
 
 Les requêtes sont paramétrées (pas de concaténation de valeurs utilisateur) et mises en cache 10 secondes. Les requêtes de référence, avec leurs résultats d'exemple, sont dans `Database/mainreq.sql`.
 
-> 📸 **Capture à insérer** : dashboard complet avec filtres et alertes (`docs/images/dashboard.png`).
 
 ### 9.5 Générateur
 
@@ -984,7 +987,6 @@ python -m pytest api/tests -q
 
 Les tests utilisent un client Redis simulé : aucun serveur Redis n'est requis. Résultat : **14 tests réussis**.
 
-> 📸 **Capture à insérer** : sortie de `pytest` (`docs/images/pytest.png`).
 
 ### 10.2 Validation de bout en bout
 
